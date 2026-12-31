@@ -32,26 +32,6 @@ A vanilla HTML, CSS, and JavaScript Kanban board (`To Do`, `In Progress`, and `D
 1. Open `index.html` in a browser (or preview inside TrebEdit).
 2. Add a task, move it across columns, or delete it to test the board.
 
-# TaskFlow-kanban
-
-A vanilla HTML, CSS, and JavaScript Kanban board (`To Do`, `In Progress`, and `Done`) built as part of the SkillMe Web Development Internship.
-
-## Week 2 Features
-- Add new tasks from the header form without reloading the page (rejects empty titles)
-- Move tasks left and right between `To Do`, `In Progress`, and `Done`
-- Delete tasks with a `window.confirm()` prompt before removal
-- Event delegation on `.board` using `data-id` and button `data-*` attributes
-- Live column task counts driven by a single `tasks` array and `renderBoard()`
-- `localStorage` persistence with an in-memory fallback for sandboxed previews (such as TrebEdit)
-
-## Project Structure
-- `index.html` — Board layout, header form, and three status columns
-- `style.css` — Dark/navy/gold theme, CSS Grid columns, priority badges, and action button styles
-- `script.js` — Task state, delegated click handling, rendering, and storage helpers
-
-## How to Run
-1. Open `index.html` in a browser (or preview inside TrebEdit).
-2. Add a task, move it across columns, or delete it to test the board.
 
 ## Internship
 
