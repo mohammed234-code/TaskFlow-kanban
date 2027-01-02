@@ -1,4 +1,5 @@
 const STORAGE_KEY = "taskflow_kanban_v1";
+const IMPORT_URL = "https://jsonplaceholder.typicode.com/todos?_limit=5";
 
 const STATUS_META = [
   { status: "todo", label: "To Do" },
@@ -6,17 +7,9 @@ const STATUS_META = [
   { status: "done", label: "Done" }
 ];
 
-const DEFAULT_TASKS = [
-  { id: "1", title: "Draft sprint backlog", priority: "high", dueDate: "2026-12-31", dueLabel: "Dec 31, 2026", status: "todo" },
-  { id: "2", title: "Set up GitHub repository", priority: "medium", dueDate: "2026-12-31", dueLabel: "Dec 31, 2026", status: "todo" },
-  { id: "3", title: "Collect UI color references", priority: "low", dueDate: "2027-01-02", dueLabel: "Jan 2, 2027", status: "todo" },
-  { id: "4", title: "Build Kanban CSS Grid layout", priority: "high", dueDate: "2027-01-01", dueLabel: "Jan 1, 2027", status: "doing" },
-  { id: "5", title: "Review accessibility contrast", priority: "medium", dueDate: "2027-01-03", dueLabel: "Jan 3, 2027", status: "doing" },
-  { id: "6", title: "Initialize project folder", priority: "low", dueDate: "2026-12-29", dueLabel: "Dec 29, 2026", status: "done" }
-];
-
 let memoryTasks = null;
 let tasks = loadTasks();
+let searchQuery = "";
 let draggedTaskId = null;
 
 function readStorage() {
@@ -31,17 +24,14 @@ function writeStorage(value) {
   try {
     localStorage.setItem(STORAGE_KEY, value);
   } catch {
-    // TrebEdit preview can block localStorage; keep state in memory
+    // Sandboxed previews may block localStorage; keep state in memory
   }
 }
 
 function loadTasks() {
   const raw = readStorage();
   if (!raw) {
-    if (memoryTasks) return [...memoryTasks];
-    memoryTasks = [...DEFAULT_TASKS];
-    writeStorage(JSON.stringify(memoryTasks));
-    return [...memoryTasks];
+    return memoryTasks ? [...memoryTasks] : [];
   }
   try {
     const parsed = JSON.parse(raw);
@@ -50,15 +40,21 @@ function loadTasks() {
       return [...parsed];
     }
   } catch {
-    // Fall back to defaults on invalid JSON
+    // Fall back to empty array on invalid JSON
   }
-  memoryTasks = [...DEFAULT_TASKS];
-  return [...memoryTasks];
+  return memoryTasks ? [...memoryTasks] : [];
 }
 
 function saveTasks() {
   memoryTasks = [...tasks];
   writeStorage(JSON.stringify(tasks));
+}
+
+function setStatusMessage(message, isError = false) {
+  const el = document.getElementById("status-message");
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle("is-error", isError);
 }
 
 function escapeHtml(text) {
@@ -88,7 +84,7 @@ function addTask(title, priority) {
 
   const iso = todayIso();
   tasks.unshift({
-    id: String(Date.now()),
+    id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
     title: cleanTitle,
     priority: ["low", "medium", "high"].includes(priority) ? priority : "medium",
     dueDate: iso,
@@ -118,6 +114,48 @@ function deleteTask(id) {
   tasks = tasks.filter((t) => t.id !== id);
   saveTasks();
   renderBoard();
+}
+
+async function importSampleTasks() {
+  const btn = document.getElementById("import-btn");
+  if (!btn) return;
+
+  btn.disabled = true;
+  const originalText = btn.textContent;
+  btn.textContent = "Importing...";
+  setStatusMessage("Importing sample tasks...");
+
+  try {
+    const response = await fetch(IMPORT_URL);
+    if (!response.ok) {
+      throw new Error(`Request failed (${response.status})`);
+    }
+
+    const items = await response.json();
+    if (!Array.isArray(items)) {
+      throw new Error("Unexpected API response");
+    }
+
+    const iso = todayIso();
+    const imported = items.map((item, idx) => ({
+      id: `api-${item.id ?? Date.now()}-${idx}`,
+      title: String(item.title || "Imported task").trim(),
+      priority: "medium",
+      dueDate: iso,
+      dueLabel: formatShortDate(iso),
+      status: item.completed ? "done" : "todo"
+    }));
+
+    tasks = [...imported, ...tasks];
+    saveTasks();
+    renderBoard();
+    setStatusMessage(`Imported ${imported.length} sample tasks.`);
+  } catch {
+    setStatusMessage("Could not import sample tasks. Check your connection and try again.", true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
 }
 
 function createCardElement(task) {
@@ -156,14 +194,22 @@ function createCardElement(task) {
   return article;
 }
 
+function getFilteredTasks() {
+  const q = searchQuery.trim().toLowerCase();
+  if (!q) return tasks;
+  return tasks.filter((t) => t.title.toLowerCase().includes(q));
+}
+
 function renderBoard() {
+  const visibleTasks = getFilteredTasks();
+
   STATUS_META.forEach(({ status }) => {
     const column = document.querySelector(`.column[data-status="${status}"]`);
     if (!column) return;
 
     const cardsContainer = column.querySelector(".column-cards");
     const countEl = column.querySelector(".task-count");
-    const columnTasks = tasks.filter((t) => t.status === status);
+    const columnTasks = visibleTasks.filter((t) => t.status === status);
 
     if (countEl) {
       countEl.textContent = `(${columnTasks.length})`;
@@ -235,8 +281,25 @@ function setupForm() {
   });
 }
 
+function setupToolbar() {
+  const searchInput = document.getElementById("search-input");
+  const importBtn = document.getElementById("import-btn");
+
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value || "";
+      renderBoard();
+    });
+  }
+
+  if (importBtn) {
+    importBtn.addEventListener("click", importSampleTasks);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   setupForm();
+  setupToolbar();
   setupBoardDelegation();
   setupColumnDropZones();
   renderBoard();

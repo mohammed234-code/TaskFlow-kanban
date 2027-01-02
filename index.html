@@ -30,77 +30,41 @@
     </form>
   </header>
 
+  <section class="toolbar" aria-label="Board controls">
+    <input
+      type="search"
+      id="search-input"
+      class="search-input"
+      placeholder="Search tasks by title..."
+      aria-label="Search tasks by title"
+    />
+    <button type="button" id="import-btn" class="btn-import">Import sample tasks</button>
+    <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+  </section>
+
   <main class="board" aria-label="Kanban board">
     <section class="column" data-status="todo">
       <div class="column-header">
         <h2>To Do</h2>
-        <span class="task-count">(3)</span>
+        <span class="task-count">(0)</span>
       </div>
-      <div class="column-cards">
-        <article class="task-card">
-          <h3 class="task-title">Draft sprint backlog</h3>
-          <div class="task-meta">
-            <span class="priority priority-high">High</span>
-            <time datetime="2026-12-31">Dec 31, 2026</time>
-          </div>
-        </article>
-
-        <article class="task-card">
-          <h3 class="task-title">Set up GitHub repository</h3>
-          <div class="task-meta">
-            <span class="priority priority-medium">Medium</span>
-            <time datetime="2026-12-31">Dec 31, 2026</time>
-          </div>
-        </article>
-
-        <article class="task-card">
-          <h3 class="task-title">Collect UI color references</h3>
-          <div class="task-meta">
-            <span class="priority priority-low">Low</span>
-            <time datetime="2027-01-02">Jan 2, 2027</time>
-          </div>
-        </article>
-      </div>
+      <div class="column-cards"></div>
     </section>
 
     <section class="column" data-status="doing">
       <div class="column-header">
         <h2>In Progress</h2>
-        <span class="task-count">(2)</span>
+        <span class="task-count">(0)</span>
       </div>
-      <div class="column-cards">
-        <article class="task-card">
-          <h3 class="task-title">Build Kanban CSS Grid layout</h3>
-          <div class="task-meta">
-            <span class="priority priority-high">High</span>
-            <time datetime="2027-01-01">Jan 1, 2027</time>
-          </div>
-        </article>
-
-        <article class="task-card">
-          <h3 class="task-title">Review accessibility contrast</h3>
-          <div class="task-meta">
-            <span class="priority priority-medium">Medium</span>
-            <time datetime="2027-01-03">Jan 3, 2027</time>
-          </div>
-        </article>
-      </div>
+      <div class="column-cards"></div>
     </section>
 
     <section class="column" data-status="done">
       <div class="column-header">
         <h2>Done</h2>
-        <span class="task-count">(1)</span>
+        <span class="task-count">(0)</span>
       </div>
-      <div class="column-cards">
-        <article class="task-card">
-          <h3 class="task-title">Initialize project folder</h3>
-          <div class="task-meta">
-            <span class="priority priority-low">Low</span>
-            <time datetime="2026-12-29">Dec 29, 2026</time>
-          </div>
-        </article>
-      </div>
+      <div class="column-cards"></div>
     </section>
   </main>
 
